@@ -31,6 +31,20 @@ rule g.bootstrap.cp
     description = cp ${out}
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+# Module:  bob_test_generated_resource
+# Variant:
+# Type:    bob_resource
+# Factory: github.com/ARM-software/bob-build/core.Main.func1.1
+# Defined: build.bp:redacted
+
+build ${g.bob.BuildDir}/install/testcases/generated/generated.txt: $
+        g.bob.install ${g.bob.BuildDir}/gen/generated_resource/generated.txt
+
+build bob_test_generated_resource: phony $
+        ${g.bob.BuildDir}/install/testcases/generated/generated.txt
+default bob_test_generated_resource
+
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 # Module:  bob_test_resource_in_bin
 # Variant:
 # Type:    bob_resource
@@ -68,7 +82,28 @@ default bob_test_resources
 # Factory: github.com/ARM-software/bob-build/core.Main.func1.1
 # Defined: build.bp:redacted
 
-build bob_tests: phony bob_test_resources bob_test_resource_in_bin
+build bob_tests: phony bob_test_resources bob_test_resource_in_bin $
+        bob_test_generated_resource
+
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+# Module:  generated_resource
+# Variant:
+# Type:    bob_gensrcs
+# Factory: github.com/ARM-software/bob-build/core.Main.func1.1
+# Defined: build.bp:redacted
+
+rule m.generated_resource_.gen_generated_resource
+    command = cp ${in} ${_out_}
+    description = ${out}
+    restat = true
+
+build ${g.bob.BuildDir}/gen/generated_resource/generated.txt: $
+        m.generated_resource_.gen_generated_resource $
+        ${g.bob.SrcDir}/generated.in
+    _out_ = ${g.bob.BuildDir}/gen/generated_resource/generated.txt
+
+build generated_resource: phony $
+        ${g.bob.BuildDir}/gen/generated_resource/generated.txt
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 # Singleton: bootstrap

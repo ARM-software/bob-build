@@ -6,9 +6,14 @@ bob_resource {
 }
 ```
 
-This target identifies files in the source tree which should be copied to
-the installation directory, e.g. files which the project may
-need while executing.
+This target identifies source files or outputs from another Bob module which
+should be copied to the installation directory, e.g. files which the project
+may need while executing. Generated files are referenced using target syntax,
+for example `srcs: [":generated_assets"]`.
+
+For Android builds, each referenced generator must provide exactly one output.
+Use a separate single-output `bob_gensrcs` module for each generated resource
+that needs to be installed.
 
 This will reference an `bob_install_group` so it gets copied to an appropriate location
 relative to the binaries.

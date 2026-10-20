@@ -222,6 +222,7 @@ type ResourceProps struct {
 	EnableableProps
 	AndroidProps
 	TagableProps
+	ResolvedOut file.Paths `blueprint:"mutated"`
 }
 
 type ModuleResource struct {
@@ -237,6 +238,7 @@ type resourceInterface interface {
 	file.Resolver
 	file.Consumer
 	file.Provider
+	file.DynamicProvider
 	Tagable
 }
 
@@ -277,13 +279,27 @@ func (m *ModuleResource) getEnableableProps() *EnableableProps {
 }
 
 func (m *ModuleResource) OutFiles() (files file.Paths) {
-	m.Properties.LegacySourceProps.GetDirectFiles().ForEach(
+	m.Properties.ResolvedOut.ForEach(
 		func(fp file.Path) bool {
-			files = append(files, file.FromWithTag(&fp, file.TypeInstallable))
+			files = append(files, fp)
 			return true
 		},
 	)
 	return
+}
+
+// ResolveOutFiles collects direct resource files and the outputs of referenced
+// providers. Keeping this in bob_resource lets generators remain generators;
+// installation is an explicit, separate concern.
+func (m *ModuleResource) ResolveOutFiles(ctx blueprint.BaseModuleContext) {
+	files := file.Paths{}
+	m.GetFiles(ctx).ForEach(
+		func(fp file.Path) bool {
+			files = files.AppendIfUnique(file.FromWithTag(&fp, file.TypeInstallable))
+			return true
+		},
+	)
+	m.Properties.ResolvedOut = files
 }
 
 func (m *ModuleResource) OutFileTargets() []string { return []string{} }

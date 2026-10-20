@@ -27,6 +27,10 @@ List of targets; required unless `tool_files` is given.
 Name of the module (if any) that produces the tool executable. Leave empty
 for prebuilts or scripts that do not need a module to build them.
 
+For Android.bp output, this may also name a tool module supplied by the
+surrounding Soong build. If no module with that name exists in Bob's graph,
+Bob passes the name through and Soong resolves it.
+
 If the module you are depending on has variants, to depend upon a specific variant
 you may affix the variant with `:<variant_name>`.
 

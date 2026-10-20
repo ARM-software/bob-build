@@ -7,6 +7,15 @@ genrule {
     cmd: "python $(location scripts/verify_hash.py) --hash redacted --out $(out) -- $(in)",
 }
 
+prebuilt_data_bob {
+    name: "bob_test_generated_resource__generated_resource_generated.txt",
+    src: ":generated_resource",
+    sub_dir: "nativetest/generated",
+    filename_from_src: false,
+    filename: "generated.txt",
+    installable: true,
+}
+
 cc_prebuilt_binary {
     name: "bob_test_resource_in_bin__bob_resource_test_data.json",
     srcs: ["bob_resource_test_data.json"],
@@ -36,5 +45,12 @@ phony {
         "bob_test_resource_in_bin__bob_resource_test_script.sh",
         "bob_test_resource_in_bin__bob_resource_test_data.json",
     ],
+}
+
+gensrcs {
+    name: "generated_resource",
+    srcs: ["generated.in"],
+    cmd: "cp $(in) $(out)",
+    output_extension: "txt",
 }
 

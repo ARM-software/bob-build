@@ -108,6 +108,20 @@ bob_gensrcs {
     build_by_default: true,
 }
 
+bob_gensrcs {
+    name: "verify_external_android_tool",
+    enabled: false,
+    build_by_default: true,
+    srcs: ["f5.in"],
+    output_extension: "cpp",
+    cmd: "false",
+    builder_android_bp: {
+        enabled: true,
+        tools: ["external_soong_tool"],
+        cmd: "${location external_soong_tool} ${out}",
+    },
+}
+
 bob_generate_source {
     name: "gen_new_out",
     generated_sources: [

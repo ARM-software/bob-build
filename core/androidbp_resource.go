@@ -74,10 +74,31 @@ func (g *androidBpGenerator) resourceActions(r *ModuleResource, ctx blueprint.Mo
 		panic(fmt.Errorf("Could not detect partition for install path '%s'", installBase))
 	}
 
-	r.Properties.GetFiles(ctx).ForEach(
+	generatedOutputCounts := map[string]int{}
+	r.OutFiles().ForEach(
 		func(fp file.Path) bool {
+			if fp.IsType(file.TypeGenerated) {
+				generatedOutputCounts[fp.Scope()]++
+			}
+			return true
+		})
+
+	r.OutFiles().ForEach(
+		func(fp file.Path) bool {
+			src := fp.UnScopedPath()
+			resourceName := src
+			linkName := ""
+			if fp.IsType(file.TypeGenerated) {
+				if generatedOutputCounts[fp.Scope()] != 1 {
+					utils.Die("bob_resource %q cannot install generator %q because it provides %d outputs; use a separate single-output bob_gensrcs for each installed resource", r.Name(), fp.Scope(), generatedOutputCounts[fp.Scope()])
+				}
+				src = ":" + fp.Scope()
+				resourceName = filepath.Join(fp.Scope(), fp.UnScopedPath())
+				linkName = filepath.Base(fp.UnScopedPath())
+			}
+
 			// keep module name unique, remove slashes
-			m, err := AndroidBpFile().NewModule(modType, r.getAndroidbpResourceName(fp.UnScopedPath()))
+			m, err := AndroidBpFile().NewModule(modType, r.getAndroidbpResourceName(resourceName))
 			if err != nil {
 				utils.Die(err.Error())
 			}
@@ -97,7 +118,7 @@ func (g *androidBpGenerator) resourceActions(r *ModuleResource, ctx blueprint.Mo
 				}
 			}
 
-			write(m, fp.UnScopedPath(), installRel, "")
+			write(m, src, installRel, linkName)
 
 			return true
 		})

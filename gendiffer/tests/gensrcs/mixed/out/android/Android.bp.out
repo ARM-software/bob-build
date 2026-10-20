@@ -113,6 +113,15 @@ gensrcs {
 }
 
 gensrcs {
+    name: "verify_external_android_tool",
+    srcs: ["f5.in"],
+    cmd: "$(location external_soong_tool) $(out)",
+    enabled: true,
+    tools: ["external_soong_tool"],
+    output_extension: "cpp",
+}
+
+gensrcs {
     name: "verify_output_name",
     srcs: ["f4.in"],
     cmd: "python $(location) $(in) $(out) f4.cpp",

@@ -148,11 +148,26 @@ func generatedDependerMutator(ctx blueprint.BottomUpMutatorContext) {
 		}
 	}
 
-	// For strict generation rules, i.e. `bob_genule` & `bob_gensrcs`, the `tool` property
-	// is for the modules that produces the host executable. Thus those should follow with
-	// `tag.HostToolBinaryTag` tag dependency.
+	// For strict generation rules, i.e. `bob_genrule` and `bob_gensrcs`, the
+	// tools property normally names Bob modules that produce host executables.
+	// Android.bp output may also name tools provided by the surrounding Soong
+	// build. Only create Bob dependencies for tools that exist in Bob's graph;
+	// external tools are passed through for Soong to resolve.
 	if agsc, ok := getStrictGenerateCommon((ctx.Module())); ok {
-		parseAndAddVariationDeps(ctx, tag.HostToolBinaryTag, agsc.Properties.Tools...)
+		tools := agsc.Properties.Tools
+		if _, isAndroidBpGenerator := getGenerator(ctx).(*androidBpGenerator); isAndroidBpGenerator {
+			tools = nil
+			for _, tool := range agsc.Properties.Tools {
+				moduleName := tool
+				if idx := strings.LastIndex(moduleName, ":"); idx > 0 {
+					moduleName = moduleName[:idx]
+				}
+				if ctx.OtherModuleExists(moduleName) {
+					tools = append(tools, tool)
+				}
+			}
+		}
+		parseAndAddVariationDeps(ctx, tag.HostToolBinaryTag, tools...)
 	}
 }
 
