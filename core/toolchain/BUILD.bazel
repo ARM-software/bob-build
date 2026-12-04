@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "toolchain",
@@ -19,4 +19,11 @@ go_library(
         "//core/config",
         "//internal/utils",
     ],
+)
+
+go_test(
+    name = "toolchain_test",
+    srcs = ["custom_test.go"],
+    embed = [":toolchain"],
+    deps = ["//core/config"],
 )

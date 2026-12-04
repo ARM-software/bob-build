@@ -7,7 +7,43 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 )
+
+// SplitShell splits Bob configuration arguments, respecting double quotes and escapes.
+func SplitShell(s string) []string {
+	var out []string
+	var buf []rune
+	inQuotes := false
+	escape := false
+	flush := func() {
+		if len(buf) > 0 {
+			out = append(out, string(buf))
+			buf = buf[:0]
+		}
+	}
+	for _, r := range s {
+		if escape {
+			buf = append(buf, r)
+			escape = false
+			continue
+		}
+		switch r {
+		case '\\':
+			escape = true
+		case '"':
+			inQuotes = !inQuotes
+		default:
+			if !inQuotes && unicode.IsSpace(r) {
+				flush()
+			} else {
+				buf = append(buf, r)
+			}
+		}
+	}
+	flush()
+	return out
+}
 
 var (
 	headerRegexp        = regexp.MustCompile(`\.(h|hpp|inc)$`)

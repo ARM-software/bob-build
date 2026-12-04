@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/google/blueprint"
+	"github.com/google/blueprint/proptools"
 
 	"github.com/ARM-software/bob-build/core/backend"
 	"github.com/ARM-software/bob-build/core/file"
@@ -87,7 +88,7 @@ func (g *linuxGenerator) CompileObjs(l Compilable, ctx blueprint.ModuleContext, 
 
 	ctx.Variable(pctx, "asflags", utils.Join(astargetflags, asflagsList))
 	ctx.Variable(pctx, "cflags", utils.Join(cctargetflags, cflagsList))
-	ctx.Variable(pctx, "conlyflags", strings.Join(ccflagsList, " "))
+	ctx.Variable(pctx, "conlyflags", utils.Join(proptools.ShellEscapeList(tc.GetCOnlyFlags()), ccflagsList))
 	ctx.Variable(pctx, "cxxflags", utils.Join(cxxtargetflags, cxxflagsList))
 
 	objectFiles := []string{}

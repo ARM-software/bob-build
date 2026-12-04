@@ -25,6 +25,8 @@ type Toolchain interface {
 	GetArchiver() (tool string, flags []string)
 	GetAssembler() (tool string, flags []string)
 	GetCCompiler() (tool string, flags []string)
+	// GetCOnlyFlags returns additional flags for C and preprocessed assembly, not C++.
+	GetCOnlyFlags() []string
 	GetCXXCompiler() (tool string, flags []string)
 	GetLinker() Linker
 	GetNm() (tool string, flags []string)
@@ -156,6 +158,7 @@ func (cache *flagSupportedCache) checkFlag(tc Toolchain, language, flag string) 
 		compiler, flags = tc.GetCXXCompiler()
 	case "c":
 		compiler, flags = tc.GetCCompiler()
+		flags = utils.NewStringSlice(flags, tc.GetCOnlyFlags())
 	default:
 		// No other language currently supported
 		return false

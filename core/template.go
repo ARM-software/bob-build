@@ -6,46 +6,13 @@ import (
 	"regexp"
 	"strings"
 	"text/template"
-	"unicode"
 
 	"github.com/ARM-software/bob-build/core/config"
 	"github.com/ARM-software/bob-build/internal/utils"
 )
 
 func splitShell(s string) []string {
-	var out []string
-	var buf []rune
-	inQuotes := false
-	escape := false
-
-	flush := func() {
-		if len(buf) > 0 {
-			out = append(out, string(buf))
-			buf = buf[:0]
-		}
-	}
-
-	for _, r := range s {
-		if escape {
-			buf = append(buf, r)
-			escape = false
-			continue
-		}
-		switch r {
-		case '\\':
-			escape = true
-		case '"':
-			inQuotes = !inQuotes
-		default:
-			if !inQuotes && unicode.IsSpace(r) {
-				flush()
-			} else {
-				buf = append(buf, r)
-			}
-		}
-	}
-	flush()
-	return out
+	return utils.SplitShell(s)
 }
 
 func applyTemplateString(elem reflect.Value, stringvalues map[string]string, funcmap map[string]interface{}) {

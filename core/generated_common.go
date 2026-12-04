@@ -247,7 +247,7 @@ func (m *ModuleGenerateCommon) getArgs(ctx blueprint.ModuleContext) (string, map
 		"bob_config_opts": env.ConfigOpts,
 		"cc":              cc,
 		"cflags":          utils.Join(cctargetflags, props.Cflags),
-		"conlyflags":      strings.Join(props.Conlyflags, " "),
+		"conlyflags":      utils.Join(proptools.ShellEscapeList(tc.GetCOnlyFlags()), props.Conlyflags),
 		"cxx":             cxx,
 		"cxxflags":        utils.Join(cxxtargetflags, props.Cxxflags),
 		"ldflags":         utils.Join(ldtargetflags, props.Ldflags),

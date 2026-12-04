@@ -43,6 +43,10 @@ func (tc toolchainXcode) GetCCompiler() (string, []string) {
 	return tc.ccBinary, tc.cflags
 }
 
+func (tc toolchainXcode) GetCOnlyFlags() []string {
+	return nil
+}
+
 func (tc toolchainXcode) GetCXXCompiler() (string, []string) {
 	return tc.cxxBinary, tc.cflags
 }

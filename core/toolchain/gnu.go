@@ -57,6 +57,10 @@ func (tc toolchainGnuCommon) GetCCompiler() (string, []string) {
 	return tc.gccBinary, tc.cflags
 }
 
+func (tc toolchainGnuCommon) GetCOnlyFlags() []string {
+	return nil
+}
+
 func (tc toolchainGnuCommon) GetCXXCompiler() (tool string, flags []string) {
 	return tc.gxxBinary, tc.cxxflags
 }

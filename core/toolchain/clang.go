@@ -100,6 +100,10 @@ func (tc toolchainClangCommon) GetCCompiler() (string, []string) {
 	return tc.clangBinary, tc.cflags
 }
 
+func (tc toolchainClangCommon) GetCOnlyFlags() []string {
+	return nil
+}
+
 func (tc toolchainClangCommon) GetCXXCompiler() (string, []string) {
 	return tc.clangxxBinary, tc.cxxflags
 }

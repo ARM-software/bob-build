@@ -1,7 +1,10 @@
 package toolchain
 
 import (
+	"strings"
+
 	"github.com/ARM-software/bob-build/core/config"
+	"github.com/ARM-software/bob-build/internal/utils"
 )
 
 type toolchainCustom struct {
@@ -17,10 +20,11 @@ type toolchainCustom struct {
 	linker        Linker
 
 	// Calculated during Toolchain initialization:
-	cflags   []string // Flags for both C and C++
-	cxxflags []string // Flags just for C++
-	ldflags  []string // Linker flags, including anything required for C++
-	ldlibs   []string // Linker libraries
+	cflags     []string // Flags for both C and C++
+	conlyflags []string // Flags just for C and preprocessed assembly
+	cxxflags   []string // Flags just for C++
+	ldflags    []string // Linker flags, including anything required for C++
+	ldlibs     []string // Linker libraries
 
 	flagCache *flagSupportedCache
 
@@ -41,6 +45,10 @@ func (tc toolchainCustom) GetCCompiler() (string, []string) {
 
 func (tc toolchainCustom) GetCXXCompiler() (string, []string) {
 	return tc.cxxBinary, tc.cxxflags
+}
+
+func (tc toolchainCustom) GetCOnlyFlags() []string {
+	return tc.conlyflags
 }
 
 func (tc toolchainCustom) GetLinker() Linker {
@@ -99,6 +107,10 @@ func newToolchainCustom(props *config.Properties, tgt TgtType) (tc toolchainCust
 
 	if cflags := props.GetStringIfExists(string(tgt) + "_cflags"); cflags != "" {
 		tc.cflags = append(tc.cflags, cflags)
+	}
+	if conlyflags := props.GetStringIfExists(string(tgt) + "_conlyflags"); conlyflags != "" {
+		// Match {{shlex .target_conlyflags}}: retain quotes in definitions.
+		tc.conlyflags = utils.SplitShell(strings.ReplaceAll(conlyflags, "\"", "\"\\\""))
 	}
 
 	tc.linker = newCustomLinker(tc.cxxBinary, tc.cflags, []string{})

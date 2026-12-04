@@ -352,7 +352,7 @@ func (g *androidNinjaGenerator) CompileObjs(l Compilable, ctx blueprint.ModuleCo
 
 	ctx.Variable(pctx, "asflags", utils.Join(astargetflags, asflagsList))
 	ctx.Variable(pctx, "cflags", strings.Join(cflagsList, " "))
-	ctx.Variable(pctx, "conlyflags", utils.Join(cctargetflags, ccflagsList))
+	ctx.Variable(pctx, "conlyflags", utils.Join(cctargetflags, proptools.ShellEscapeList(tc.GetCOnlyFlags()), ccflagsList))
 	ctx.Variable(pctx, "cxxflags", utils.Join(cxxtargetflags, cxxflagsList))
 
 	objectFiles := []string{}
